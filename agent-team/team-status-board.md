@@ -29,3 +29,9 @@
 - **Status**: active
 - **Blockers**: 需要更多阶段性成果来更新排序
 - **Next**: 输出下一阶段优先级建议
+
+## News Daily
+- **Current Focus**: 每日新闻 Agent 角色落地
+- **Status**: initialized
+- **Blockers**: 还未建立固定日报模板与运行节奏
+- **Next**: 生成第一版新闻任务包与日报模板

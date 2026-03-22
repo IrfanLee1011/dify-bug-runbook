@@ -19,3 +19,4 @@
 - build
 - ops
 - strategy
+- news-daily

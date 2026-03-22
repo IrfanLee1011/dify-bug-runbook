@@ -5,6 +5,7 @@
 - [ ] 建立跨 Agent handoff 规范
 - [ ] 把当前 opencli 主线工作映射到 Team 分工
 - [ ] 定义哪些信息进入 shared，哪些只留在 private memory
+- [ ] 为 News Daily Agent 建立固定日报模板与运行节奏
 
 ## P1
 - [ ] 建立 Agent 状态板
