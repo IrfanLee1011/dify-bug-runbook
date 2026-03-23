@@ -1,0 +1,60 @@
+# TOOLS.md - Local Notes
+
+Skills define _how_ tools work. This file is for _your_ specifics — the stuff that's unique to your setup.
+
+## What Goes Here
+
+Things like:
+
+- Camera names and locations
+- SSH hosts and aliases
+- Preferred voices for TTS
+- Speaker/room names
+- Device nicknames
+- Anything environment-specific
+
+## Examples
+
+```markdown
+### Cameras
+
+- living-room → Main area, 180° wide angle
+- front-door → Entrance, motion-triggered
+
+### SSH
+
+- home-server → 192.168.1.100, user: admin
+
+### TTS
+
+- Preferred voice: "Nova" (warm, slightly British)
+- Default speaker: Kitchen HomePod
+```
+
+## Why Separate?
+
+Skills are shared. Your setup is yours. Keeping them apart means you can update skills without losing your notes, and share skills without leaking your infrastructure.
+
+---
+
+## Browser / ERP 本地备注
+
+- 浏览器截图默认目录：`/Users/irfan/.openclaw/media/browser/`
+- 如果要借助已登录 Chrome 执行页面内 JavaScript，先确认 Chrome 已开启：`查看 → 开发者 → 允许 Apple 事件中的 JavaScript`
+- ERP 后台不是普通内容站。遇到“列表可读、详情点不开”时，优先提取列表数据，不要持续死磕点击动作。
+- browser 工具一旦出现 targetId/标签页错映射，后续截图与点击都可能不可信；应立即切换降级路径。
+- 若 browser 持续超时，先排查 **QClaw 新运行时 (`~/.qclaw`) 与旧 OpenClaw 全局链路 (`~/.openclaw`) 是否冲突**，重点看 gateway 端口、token、stateDir、旧 LaunchAgent 是否残留；不要盲目重试 browser。
+- 标准降级手册：`browser-erp-fallback-runbook.md`
+- 快速分诊脚本：`bash scripts/browser_fallback_check.sh`
+
+## 自我进化 / 复盘 本地备注
+
+- 最近几天的复盘速览：`python3 scripts/self_evolution_digest.py --days 3`
+- 按日期窗口复盘：`python3 scripts/self_evolution_digest.py --since 2026-03-20 --until 2026-03-23`
+- 按专题过滤（如 browser / ERP）：`python3 scripts/self_evolution_digest.py --since 2026-03-20 --keyword browser`
+- 一键落地为文件：`python3 scripts/self_evolution_digest.py --days 3 --write reports/self-evolution-latest.md`
+- 只输出本轮行动卡（适合 cron / 简报）：`python3 scripts/self_evolution_digest.py --days 3 --plan`
+- 行动卡直接写文件：`python3 scripts/self_evolution_digest.py --since 2026-03-21 --plan --write reports/self-evolution-action-card.md`
+- 用途：自动汇总 `memory/` 中的“完成 / 失败卡住 / 经验 / 薄弱点 / 改进”，并支持专题过滤、行动卡与写入文件，避免每次手工翻日志、手工抄摘要
+
+Add whatever helps you do your job. This is your cheat sheet.
