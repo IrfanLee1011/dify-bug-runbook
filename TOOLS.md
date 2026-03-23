@@ -47,6 +47,12 @@ Skills are shared. Your setup is yours. Keeping them apart means you can update 
 - 标准降级手册：`browser-erp-fallback-runbook.md`
 - 快速分诊脚本：`bash scripts/browser_fallback_check.sh`
 
+## Messages / 验证码 本地备注
+
+- 若要在 Mac 上用 `imsg` / 自动化读取 Messages，先确认当前运行时已获 **Full Disk Access**；否则读取 `~/Library/Messages/chat.db` 会直接被系统拒绝。
+- 针对“验证码及时查看”的正确实现路径：**以 iPhone 为短信接收与垃圾过滤源**，Mac 只做同步与通知，不要额外在桌面侧建立一套独立短信抓取逻辑。
+- 若目标是“Mac 只看到 iPhone 正常看到的信息”，优先检查：iPhone 信息转发、Mac Messages 登录状态、Mac 通知样式是否为“提醒”。
+
 ## 自我进化 / 复盘 本地备注
 
 - 最近几天的复盘速览：`python3 scripts/self_evolution_digest.py --days 3`
