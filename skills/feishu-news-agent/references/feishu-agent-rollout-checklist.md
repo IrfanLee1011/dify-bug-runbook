@@ -16,14 +16,24 @@
 
 ## 2. OpenClaw 配置检查
 
+### 配置文件
+- [ ] 已确认配置文件位置（通常为 `~/.openclaw/openclaw.json`）
+
+### Feishu Channel
 - [ ] `channels.feishu.enabled = true`
 - [ ] `channels.feishu.accounts.<account>` 已创建
-- [ ] `appId` 已填写
-- [ ] `appSecret` 已填写
-- [ ] `dmPolicy = open`
-- [ ] `allowFrom = ["*"]`
+- [ ] `channels.feishu.accounts.<account>.appId` 已填写
+- [ ] `channels.feishu.accounts.<account>.appSecret` 已填写
+- [ ] `channels.feishu.accounts.<account>.dmPolicy = open`
+- [ ] `channels.feishu.accounts.<account>.allowFrom = ["*"]`
+
+### 路由
 - [ ] bindings 已指向目标 Agent
+- [ ] 新增账号不会被 `defaultAccount` 或默认 agent 抢走
 - [ ] 目标 Agent 模型已配置
+
+### 修改后处理
+- [ ] OpenClaw 已重新加载配置
 
 ---
 

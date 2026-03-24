@@ -58,6 +58,12 @@ description: "在飞书中从零落地一个新的 OpenClaw Agent。适用于：
 
 ### 第 2 步：在 OpenClaw 配置中新增飞书 account
 
+先明确：**新 Agent 落地飞书，不只是飞书后台开权限，还必须在 OpenClaw 配置文件里补齐 channel + account + binding。**
+
+常见配置文件位置：
+
+- `~/.openclaw/openclaw.json`
+
 在飞书 channel 配置中新增一个独立 account，至少包含：
 
 - `appId`
@@ -75,9 +81,104 @@ description: "在飞书中从零落地一个新的 OpenClaw Agent。适用于：
 
 - `channels.feishu.enabled = true`
 - `channels.feishu.accounts.<accountName>` 已存在
+- `channels.feishu.accounts.<accountName>.appId` 已填写
+- `channels.feishu.accounts.<accountName>.appSecret` 已填写
 - `channels.feishu.accounts.<accountName>.dmPolicy = open`
 - `channels.feishu.accounts.<accountName>.allowFrom = ["*"]`
 - `bindings` 中有该账号到目标 agent 的路由
+
+#### 最小可用配置示例
+
+下面是一个最小可用思路，按你的实际配置结构调整：
+
+```json
+{
+  "channels": {
+    "feishu": {
+      "enabled": true,
+      "defaultAccount": "main",
+      "dmPolicy": "open",
+      "accounts": {
+        "main": {
+          "appId": "cli_xxx_main",
+          "appSecret": "main_secret",
+          "dmPolicy": "open",
+          "allowFrom": ["*"]
+        },
+        "news": {
+          "appId": "cli_xxx_news",
+          "appSecret": "news_secret",
+          "dmPolicy": "open",
+          "allowFrom": ["*"]
+        }
+      }
+    }
+  }
+}
+```
+
+#### 新增第二个飞书 Agent 的典型增量
+
+如果你已经有一个 `main` 飞书账号，现在要新增一个 `news` 账号，核心就是补这一段：
+
+```json
+{
+  "channels": {
+    "feishu": {
+      "accounts": {
+        "news": {
+          "appId": "cli_a948f3772ef8dbd7",
+          "appSecret": "YOUR_APP_SECRET",
+          "dmPolicy": "open",
+          "allowFrom": ["*"]
+        }
+      }
+    }
+  }
+}
+```
+
+#### 路由绑定示例
+
+除了 account，还要把该飞书 bot 命中到目标 Agent。不同配置版本的 bindings 结构可能略有差异，但原则不变：
+
+- 识别来源 channel = `feishu`
+- 命中 account = `news`
+- 路由到目标 agent = `news-agent`
+
+示意写法：
+
+```json
+{
+  "bindings": [
+    {
+      "channel": "feishu",
+      "account": "news",
+      "agent": "news-agent"
+    }
+  ]
+}
+```
+
+如果当前环境不是数组结构，而是对象结构，也保持同一原则：**让飞书 `news` 账号稳定落到 `news-agent`。**
+
+#### 需要特别注意的配置项
+
+1. `defaultAccount` 只决定默认走哪个账号，不会自动帮你把新 bot 正确路由到新 agent
+2. `dmPolicy: open` 是单聊放行的关键项之一
+3. `allowFrom: ["*"]` 可以先用于验证链路，后续如有安全要求再收紧
+4. 只加飞书账号、不加 bindings，常见结果是：
+   - 消息能进 OpenClaw
+   - 但被默认 Agent 吃掉
+   - 或者落不到你想要的模型
+
+#### 修改配置后的动作
+
+做完配置修改后，必须继续完成这 3 步：
+
+1. 让 OpenClaw 重新加载配置
+2. 去飞书后台确认权限 / 事件 / 发布状态
+3. 做单聊与群聊验收测试
 
 如果需要改 OpenClaw 配置，优先使用配置工具；如必须手改文件，也要记录变更内容。
 
