@@ -3,60 +3,268 @@ name: feishu-news-agent
 description: "在飞书中从零落地一个新的 OpenClaw Agent。适用于：创建新的 Agent、给 Agent 绑定独立飞书应用、打通单聊和群聊 @、排查飞书消息事件不生效、为新闻/客服/运营等场景复制一套可复用的 Agent 接入流程。用户表达如：'新建一个飞书 Agent'、'给这个 Agent 接飞书'、'让它支持单聊和群聊'、'把 Agent 落地到飞书'、'复制一个和星期 New 类似的新机器人' 时使用。"
 ---
 
-# Feishu Agent 落地 Skill
+# OpenClaw Agent + Feishu 落地 Skill
 
-这个 skill 用来把一个新的 OpenClaw Agent 真正落到飞书里，形成**可单聊、可群聊 @、可独立模型、可独立账号**的一套接入方案。
+这个 skill 用来把一个新的 OpenClaw Agent 从 **0 → 1** 真正落到生产可用状态，形成一套可跨电脑复用的完整模板：
+
+- 独立 Agent 身份
+- 独立默认模型
+- 独立 workspace
+- 独立 memory
+- 独立 skill 目录/能力边界
+- 独立飞书应用 / Bot 账号
+- 可单聊
+- 可群聊 @
+
+它不是单纯的飞书接入说明，而是 **OpenClaw 新 Agent 产品化配置手册**。
 
 ## 适用范围
 
 当用户要做以下事情时，使用本 skill：
 
 - 新建一个独立 Agent（例如新闻 Agent、客服 Agent、销售 Agent）
+- 给 Agent 配独立模型、独立工作目录、独立记忆
+- 给 Agent 配独立 skill 边界
 - 给该 Agent 配一个独立飞书应用/机器人
 - 打通飞书单聊入口
 - 打通飞书群聊 @
 - 检查为什么群聊可以、单聊不行
 - 复制现有 Agent（如星期 New）的接入方式到另一个新 Agent
+- 把一台电脑上跑通的 Agent 方案沉淀成可迁移模板，复用到其他 OpenClaw 环境
 
 ## 结果定义
 
-完成后必须同时满足这 4 项：
+完成后必须同时满足这 8 项：
 
-1. OpenClaw 里有独立 Agent 路由
-2. 飞书里有独立 App / Bot 账号
-3. 单聊给机器人有响应
-4. 群聊 @机器人 有响应
+1. OpenClaw 里有独立 Agent 定义
+2. Agent 有独立名字和职责边界
+3. Agent 有独立默认模型
+4. Agent 有独立 workspace
+5. Agent 有独立 memory / 长时上下文方案
+6. Agent 有独立或明确约束的 skill 集
+7. 飞书里有独立 App / Bot 账号
+8. 单聊、群聊 @ 都可用
 
-如果 4 项没全满足，不算完成。
+如果 8 项没全满足，不算完成。
 
 ---
 
 ## 核心工作流
 
-### 第 1 步：创建新的 Agent 方案
+### 第 1 步：先设计 Agent，而不是先点飞书
 
-先明确这 6 个字段：
+先明确这 10 个字段：
 
-- Agent 名称
-- Agent 用途
-- 绑定模型
+- Agent 名称（内部 id）
+- Agent 显示名
+- Agent 用途 / 职责边界
+- 默认模型
+- workspace 路径
+- memory 路径 / 记忆策略
+- skill 范围
 - 飞书显示名称
 - 飞书 App ID / App Secret
 - OpenClaw 内部 account 名
 
 推荐命名规则：
 
-- Agent 名称：面向业务，例如 `news-agent` / `sales-agent`
+- Agent 名称：面向系统，例如 `news-agent` / `sales-agent`
 - account 名：短、小写，例如 `news` / `sales`
 - 飞书显示名称：面向人，例如 `星期 New` / `销售助理`
+- workspace：按 Agent 独立目录，例如 `/Users/irfan/Desktop/星期New`
 
-如果用户没有给齐，优先补这 3 个最关键字段：
+如果用户没有给齐，优先补这 5 个最关键字段：
 
 - Agent 名称
-- 飞书显示名称
+- Agent 用途
 - 模型
+- workspace
+- 飞书显示名称
 
-### 第 2 步：在 OpenClaw 配置中新增飞书 account
+### 第 2 步：先在 OpenClaw 本体里创建 Agent
+
+新 Agent 落地，优先处理 **OpenClaw 自身配置**，再处理飞书。
+
+至少要明确以下 Agent 级配置：
+
+- `id` / `name`
+- `label` / 显示名
+- `model` / 默认模型
+- `workspace` / 工作目录
+- `memory` / 记忆目录或记忆文件策略
+- `skills` / 允许或默认加载的 skill 范围
+- 必要时的 persona / system prompt / 行为边界
+
+#### Agent 配置原则
+
+1. **名字要稳定**：后续 bindings、日志、会话、路由都依赖它
+2. **模型要独立**：不要让默认主 Agent 模型吞掉目标 Agent 的模型意图
+3. **workspace 要独立**：避免多个 Agent 混用同一目录造成上下文污染
+4. **memory 要独立**：至少要有独立 daily log / long-term memory 方案
+5. **skill 要独立或可控**：不要让所有 Agent 默认共享一切 skill，容易边界混乱
+
+#### 最小 Agent 定义示例
+
+不同 OpenClaw 版本的 agents 配置结构可能有差异，但核心思路一致：
+
+```json
+{
+  "agents": {
+    "news-agent": {
+      "label": "星期 New",
+      "model": "bailian-kimi/kimi-k2.5",
+      "workspace": "/Users/irfan/Desktop/星期New",
+      "memory": {
+        "enabled": true,
+        "path": "/Users/irfan/Desktop/星期New/memory"
+      },
+      "skills": [
+        "feishu-news-agent",
+        "news-summary"
+      ]
+    }
+  }
+}
+```
+
+如果当前版本不是这个结构，也按同一个原则映射：
+
+- 新 Agent 必须有独立 key
+- 必须显式给默认模型
+- 必须显式给 workspace
+- 必须明确 memory 和 skill 归属
+
+#### 推荐目录结构
+
+```text
+/Users/irfan/Desktop/星期New/
+├── AGENTS.md
+├── SOUL.md
+├── MEMORY.md
+├── memory/
+│   └── 2026-03-25.md
+├── skills/
+└── reports/
+```
+
+最少要保证：
+
+- 有独立 workspace 根目录
+- 有 `memory/`
+- 有长期记忆文件策略
+- 有本 Agent 的说明文件或 persona 文件
+
+### 第 3 步：配置 Agent 的默认模型
+
+默认模型必须显式写入 Agent 配置，不要只靠全局默认模型。
+
+因为如果不显式指定，容易出现：
+
+- 表面上调用了新 Agent
+- 实际还是主 Agent 默认模型在答
+
+推荐做法：
+
+- 主 Agent 与子 Agent 用不同模型时，一定显式配置
+- 验收时必须看真实 session 记录里的模型字段
+
+示意：
+
+```json
+{
+  "agents": {
+    "news-agent": {
+      "model": "bailian-kimi/kimi-k2.5"
+    }
+  }
+}
+```
+
+### 第 4 步：配置独立 workspace
+
+workspace 的作用不是“好看”，而是隔离：
+
+- 文件输出
+- 中间产物
+- Agent 私有说明文件
+- 项目级 notes / reports
+
+示意：
+
+```json
+{
+  "agents": {
+    "news-agent": {
+      "workspace": "/Users/irfan/Desktop/星期New"
+    }
+  }
+}
+```
+
+### 第 5 步：配置独立 Memory
+
+如果这是一个长期运行的 Agent，必须规划独立记忆方案。
+
+至少考虑这两层：
+
+1. **长期记忆**：如 `MEMORY.md`
+2. **日记式记忆**：如 `memory/YYYY-MM-DD.md`
+
+示意：
+
+```json
+{
+  "agents": {
+    "news-agent": {
+      "memory": {
+        "enabled": true,
+        "path": "/Users/irfan/Desktop/星期New/memory"
+      }
+    }
+  }
+}
+```
+
+如果当前版本不支持显式 `memory.path` 字段，也要在 workspace 里人为约定好：
+
+- 长期记忆文件放哪里
+- daily memory 放哪里
+- Agent 每次启动先读哪些文件
+
+### 第 6 步：配置独立 Skill 边界
+
+一个新 Agent 不应默认无边界继承主 Agent 的所有技能。
+
+至少明确：
+
+- 这个 Agent 必须具备哪些 skill
+- 哪些 skill 是可选的
+- 哪些不应默认给它
+
+例如新闻 Agent 常见 skill：
+
+- `feishu-news-agent`
+- `news-summary`
+- `web_search` 相关工作流
+
+示意：
+
+```json
+{
+  "agents": {
+    "news-agent": {
+      "skills": [
+        "feishu-news-agent",
+        "news-summary"
+      ]
+    }
+  }
+}
+```
+
+如果当前 OpenClaw 版本不支持按 agent 精细声明 skills，也应在该 Agent 的 persona / workspace 文档里明确 skill 使用边界。
+
+### 第 7 步：在 OpenClaw 配置中新增飞书 account
 
 先明确：**新 Agent 落地飞书，不只是飞书后台开权限，还必须在 OpenClaw 配置文件里补齐 channel + account + binding。**
 
@@ -172,16 +380,6 @@ description: "在飞书中从零落地一个新的 OpenClaw Agent。适用于：
    - 但被默认 Agent 吃掉
    - 或者落不到你想要的模型
 
-#### 修改配置后的动作
-
-做完配置修改后，必须继续完成这 3 步：
-
-1. 让 OpenClaw 重新加载配置
-2. 去飞书后台确认权限 / 事件 / 发布状态
-3. 做单聊与群聊验收测试
-
-如果需要改 OpenClaw 配置，优先使用配置工具；如必须手改文件，也要记录变更内容。
-
 ### 第 3 步：在飞书开发者后台确认应用能力
 
 进入该飞书应用后台，逐项检查：
@@ -193,7 +391,7 @@ description: "在飞书中从零落地一个新的 OpenClaw Agent。适用于：
 
 如果没发布版本，很多修改不会生效。
 
-### 第 4 步：开通消息相关权限
+### 第 8 步：开通消息相关权限
 
 进入 **权限管理**，检查并开通至少这些权限：
 
@@ -208,7 +406,7 @@ description: "在飞书中从零落地一个新的 OpenClaw Agent。适用于：
 - 接收群聊中@机器人消息事件
 - 获取群组中所有消息（敏感权限）（如果业务需要读全量群消息）
 
-### 第 5 步：发布版本
+### 第 9 步：发布版本
 
 凡是飞书后台改过以下内容后，都要确认已发布：
 
@@ -222,7 +420,7 @@ description: "在飞书中从零落地一个新的 OpenClaw Agent。适用于：
 - 版本页显示最新版本 `已发布`
 - 页面顶部不再提示“版本发布后，当前修改方可生效”对应的待发布状态
 
-### 第 6 步：做 4 段式测试
+### 第 10 步：做 4 段式测试
 
 必须按这个顺序测：
 
@@ -302,13 +500,17 @@ description: "在飞书中从零落地一个新的 OpenClaw Agent。适用于：
 
 ## 实战经验（重要）
 
-基于星期六 / 星期 New 的实际排查，记住这几个高价值经验：
+基于星期六 / 星期 New 的实际配置与排查，记住这几个高价值经验：
 
-1. **群聊能通，不代表单聊就通**
-2. **权限管理页显示开通，不代表事件页下的消息事件一定可用，必须看事件页的权限状态**
-3. **单聊测试必须优先从应用主页发起，不要只依赖旧聊天会话**
-4. **是否真的命中目标 Agent，不能只看回复内容，要看 OpenClaw 会话和模型记录**
-5. **飞书日志里有没有新的 `im.message.receive_v1`，是区分“飞书侧问题”和“OpenClaw 侧问题”的分水岭**
+1. **先配 Agent 本体，再配飞书接入**，顺序反了容易把问题混在一起
+2. **群聊能通，不代表单聊就通**
+3. **权限管理页显示开通，不代表事件页下的消息事件一定可用，必须看事件页的权限状态**
+4. **单聊测试必须优先从应用主页发起，不要只依赖旧聊天会话**
+5. **是否真的命中目标 Agent，不能只看回复内容，要看 OpenClaw 会话和模型记录**
+6. **飞书日志里有没有新的 `im.message.receive_v1`，是区分“飞书侧问题”和“OpenClaw 侧问题”的分水岭**
+7. **只新增飞书 account 不等于新 Agent 已完成**，还必须有 agent 定义、模型、workspace、memory、bindings
+8. **独立 workspace + 独立 memory 是长期运行 Agent 的基础设施，不是可有可无的装饰**
+9. **默认模型必须显式配置**，否则经常出现“看起来是新 Agent，实际上还是主模型在答”
 
 ---
 
@@ -317,13 +519,17 @@ description: "在飞书中从零落地一个新的 OpenClaw Agent。适用于：
 完成一个新 Agent 落地后，输出结果应至少包含：
 
 - Agent 名称
+- Agent 用途
+- workspace 路径
+- memory 策略 / 路径
+- skill 范围
 - 飞书显示名
 - account 名
 - 绑定模型
 - 单聊状态：成功 / 失败
 - 群聊 @ 状态：成功 / 失败
 - 最新版本：已发布 / 未发布
-- 若失败：卡在哪一层（飞书投递 / OpenClaw 路由 / 模型命中）
+- 若失败：卡在哪一层（飞书投递 / OpenClaw 路由 / 模型命中 / Agent 本体配置）
 
 ---
 
