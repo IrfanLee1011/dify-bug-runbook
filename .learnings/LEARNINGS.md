@@ -67,3 +67,38 @@ Bake event-log verification into every Feishu rollout and troubleshooting checkl
 - Last-Seen: 2026-03-25
 
 ---
+
+## [LRN-20260326-001] best_practice
+
+**Logged**: 2026-03-26T09:05:00+08:00
+**Priority**: high
+**Status**: pending
+**Area**: infra
+
+### Summary
+For Feishu direct-message debugging, distinguish three stages in order: event receipt, agent dispatch, and reply delivery; do not infer “no DM received” from missing visible replies alone.
+
+### Details
+This round of Feishu debugging showed a repeatable failure pattern: the bot did receive p2p messages, OpenClaw did dispatch them to the correct agent, and the agent did generate a reply, but Feishu rejected the outbound send with permission errors (`im:message`, `im:message:send_as_bot`, and sometimes reaction permissions). Looking only at UI symptoms or missing fresh sessions can produce a false diagnosis of “single chat not received”.
+
+The stable diagnostic order is:
+1. Check gateway logs for `received message ... (p2p)` and `DM from ...` to confirm receipt.
+2. Check for `dispatching to agent` to confirm routing.
+3. Check for `final reply failed` or Feishu permission errors to confirm outbound delivery failure.
+
+This split is more precise than using user-visible reply behavior as the primary signal.
+
+### Suggested Action
+When Feishu DMs appear silent, inspect gateway logs before concluding the event never arrived. Treat outbound send permissions as a separate layer from inbound event permissions.
+
+### Metadata
+- Source: conversation
+- Related Files: /Users/irfan/.openclaw/logs/gateway.log, TOOLS.md
+- Tags: feishu, dm, logs, send-as-bot, debugging
+- See Also: LRN-20260325-002
+- Pattern-Key: debug.feishu-receive-dispatch-send-split
+- Recurrence-Count: 1
+- First-Seen: 2026-03-26
+- Last-Seen: 2026-03-26
+
+---
