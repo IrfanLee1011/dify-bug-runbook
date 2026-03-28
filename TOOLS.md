@@ -37,6 +37,11 @@ Skills are shared. Your setup is yours. Keeping them apart means you can update 
 
 ---
 
+## Dify / Workflow 本地备注
+
+- Dify 内若存在多条近似命名 flow，**先锁真实 app id，再改 draft，再发布**；不要只凭标题、标签页文案或口头描述判断目标 workflow。
+- 若用户反馈“明明改了但页面没变化”，优先怀疑 **改错 workflow / draft 目标错位**，先回查当前 tab 对应 app id。
+
 ## Browser / ERP 本地备注
 
 - 浏览器截图默认目录：`/Users/irfan/.openclaw/media/browser/`
@@ -71,18 +76,37 @@ Skills are shared. Your setup is yours. Keeping them apart means you can update 
 
 ## 自我进化 / 复盘 本地备注
 
-- 最近几天的复盘速览:`python3 scripts/self_evolution_digest.py --days 3`
-- 按日期窗口复盘:`python3 scripts/self_evolution_digest.py --since 2026-03-20 --until 2026-03-23`
-- 按专题过滤(如 browser / ERP):`python3 scripts/self_evolution_digest.py --since 2026-03-20 --keyword browser`
-- 把 `~/.qclaw/workspace/.learnings/` 中已 promoted / resolved 的经验一起纳入:`python3 scripts/self_evolution_digest.py --days 3 --with-learnings`
-- 做专项梳理时连 pending learnings 也看:`python3 scripts/self_evolution_digest.py --days 3 --with-pending-learnings`
-- 一键落地为文件:`python3 scripts/self_evolution_digest.py --days 3 --write reports/self-evolution-latest.md`
-- 只输出本轮行动卡(适合 cron / 简报):`python3 scripts/self_evolution_digest.py --days 3 --plan`
-- 行动卡直接写文件:`python3 scripts/self_evolution_digest.py --since 2026-03-21 --plan --write reports/self-evolution-action-card.md`
-- 输出标准日志模板（复制到当天 memory 即可）:`python3 scripts/self_evolution_digest.py --template`
-- 直接把标准模板追加到今日日志末尾:`python3 scripts/self_evolution_digest.py --append-template`
-- 现在除了 bullet，也会提取叙述型日志中的 `**问题** / **根因** / **结论** / **修复操作**` 与“今日完成 / 待解决 / 问题解决”等标题；写 memory 时不必强行改成列表体
-- 若要让行动卡更准，优先用脚本模板落地；至少显式写出“最近完成 / 最近失败/卡住 / 可复用经验 / 薄弱点 / 可落地改进 / 实际产出”六行
-- 用途:自动汇总 `memory/` 中的"完成 / 失败卡住 / 经验 / 薄弱点 / 改进",并可联动 `~/.qclaw/workspace/.learnings/` 中已升格经验,支持专题过滤、行动卡、模板生成与写入文件,避免每次手工翻日志、手工抄摘要
+### 强制规范（必读）
+
+**日志书写规范文档**: `memory/LOGGING_STANDARD.md`
+
+写 memory 前必须确认：
+1. **问题事实 vs 流程结论必须分离** —— 不要混写，用 `**问题** / **根因** / **结论**` 格式
+2. **自我进化记录必须使用标准6字段模板** —— 用 `--append-template` 一键生成
+3. **可复用经验必须包含触发条件+标准动作+参考位置**
+4. **薄弱点必须包含具体表现+影响范围**
+5. **可落地改进必须包含具体动作+产出物+验证方式**
+
+### 快速命令
+
+| 场景 | 命令 |
+|------|------|
+| 最近3天复盘 | `python3 scripts/self_evolution_digest.py --days 3` |
+| 日期窗口复盘 | `python3 scripts/self_evolution_digest.py --since 2026-03-20 --until 2026-03-23` |
+| 专题过滤 | `python3 scripts/self_evolution_digest.py --keyword browser` |
+| 含 learnings | `python3 scripts/self_evolution_digest.py --days 3 --with-learnings` |
+| 输出行动卡 | `python3 scripts/self_evolution_digest.py --days 3 --plan` |
+| 生成标准模板 | `python3 scripts/self_evolution_digest.py --template` |
+| **追加模板到今日日志** | `python3 scripts/self_evolution_digest.py --append-template` |
+| 落地到文件 | `python3 scripts/self_evolution_digest.py --days 3 --write reports/self-evolution-latest.md` |
+
+### 书写技巧
+
+- 现在除了 bullet，也会提取叙述型日志中的 `**问题** / **根因** / **结论** / **修复操作**` 与"今日完成 / 待解决 / 问题解决"等标题
+- 行动卡会**优先挑可复用流程/规则/脚本类条目**，自动降权"已解决事项""一次性事实""单纯权限开通动作"
+- 对**最近 1-3 天**的条目加权，避免旧经验压过当前问题
+- 复盘脚本现在会**自动检查规范符合性**，违规条目会被降权
+- 用途:自动汇总 `memory/` 中的"完成 / 失败卡住 / 经验 / 薄弱点 / 改进"，联动 `~/.qclaw/workspace/.learnings/`，支持专题过滤、行动卡、模板生成与写入文件
+- 若本轮复盘只是**验证旧规则是否已落位**，不要为凑数量重复新增 learning；优先检查对应经验是否已进入 `.learnings / TOOLS.md / AGENTS.md`，并推进旧条目状态（pending → promoted/resolved）。
 
 Add whatever helps you do your job. This is your cheat sheet.
