@@ -72,7 +72,7 @@ Bake event-log verification into every Feishu rollout and troubleshooting checkl
 
 **Logged**: 2026-03-26T09:05:00+08:00
 **Priority**: high
-**Status**: pending
+**Status**: promoted
 **Area**: infra
 
 ### Summary
@@ -100,5 +100,74 @@ When Feishu DMs appear silent, inspect gateway logs before concluding the event 
 - Recurrence-Count: 1
 - First-Seen: 2026-03-26
 - Last-Seen: 2026-03-26
+- Promoted: TOOLS.md
+
+### Resolution
+- **Resolved**: 2026-03-28T21:39:00+08:00
+- **Notes**: The three-stage Feishu DM diagnostic order was promoted into `TOOLS.md` under the Feishu single-chat troubleshooting notes so future debugging starts from gateway logs instead of UI symptoms.
+
+---
+
+## [LRN-20260328-001] best_practice
+
+**Logged**: 2026-03-28T09:00:00+08:00
+**Priority**: high
+**Status**: promoted
+**Area**: config
+
+### Summary
+When editing Dify workflows with similar names, lock the real app id first, then edit the draft, then publish; never rely on title matching alone.
+
+### Details
+Recent Dify workflow work surfaced a repeatable tool-level failure mode: multiple flows can have near-identical names, so editing by visible title or conversational reference can silently land changes in the wrong workflow. The stable prevention order is:
+1. Confirm the current tab or target workflow's real app id.
+2. Edit only that workflow's draft.
+3. Publish after verifying the draft belongs to the intended app.
+
+This is durable because the failure mode is not business-specific; it is caused by Dify's workflow identification surface and can recur in any future workflow iteration task.
+
+### Suggested Action
+Treat “lock app id → edit draft → publish” as a mandatory preflight for all Dify workflow changes. Keep the rule in workspace tool notes so it is reused instead of rediscovered.
+
+### Metadata
+- Source: conversation
+- Related Files: memory/2026-03-26.md, memory/2026-03-27.md, memory/LOGGING_STANDARD.md, TOOLS.md
+- Tags: dify, workflow, app-id, draft, publish, best-practice
+- Pattern-Key: dify.lock-app-id-before-draft-edit
+- Recurrence-Count: 2
+- First-Seen: 2026-03-26
+- Last-Seen: 2026-03-27
+- Promoted: TOOLS.md
+
+---
+
+## [LRN-20260329-001] best_practice
+
+**Logged**: 2026-03-29T21:00:00+08:00
+**Priority**: medium
+**Status**: resolved
+**Area**: docs
+
+### Summary
+When a review/scoring tool uses separate display labels and internal scoring labels, normalize aliases first before compliance checks or ranking.
+
+### Details
+Today's self-improvement review found a silent-quality bug in `scripts/self_evolution_digest.py`: `check_logging_compliance()` validated entries against labels like `可复用经验 / 可落地改进`, while the action-card scoring path passed shorter aliases like `经验 / 改进`. Because the labels were semantically equivalent but not normalized, the compliance rule looked present yet was not actually applied to those categories during scoring. This kind of mismatch is dangerous because it does not throw a visible error; it quietly distorts ranking quality over repeated reviews.
+
+### Suggested Action
+For any workflow that has both presentation labels and machine-judged labels, add a single normalization layer before validation, scoring, or routing. Prefer one canonical label set internally and treat all display aliases as inputs to normalize.
+
+### Metadata
+- Source: conversation
+- Related Files: scripts/self_evolution_digest.py, memory/2026-03-29.md
+- Tags: self-improvement, normalization, scoring, compliance, silent-failure
+- Pattern-Key: review.normalize-label-alias-before-check
+- Recurrence-Count: 1
+- First-Seen: 2026-03-29
+- Last-Seen: 2026-03-29
+
+### Resolution
+- **Resolved**: 2026-03-29T10:22:00+08:00
+- **Notes**: Added `normalize_compliance_label()` and verified that `经验 / 改进 / 薄弱点` samples now pass the intended compliance checks before scoring.
 
 ---
