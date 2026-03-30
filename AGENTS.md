@@ -15,6 +15,7 @@ Before doing anything else:
 3. Read `memory/YYYY-MM-DD.md` (今天+昨天的记忆日志) 了解近期上下文
 4. **如果在主会话中** (直接与董事长对话): 特别关注MEMORY.md中的最新更新
 5. 若任务涉及 **长期角色编排**，优先考虑独立 Agent；若任务只是 **一次性并发拆解**，优先考虑 subagent，不要混用概念。
+6. 若任务是**新建/落地一个 OpenClaw Agent**，先定义 Agent 本体（agent id/name、model、workspace、memory、skills、routing 边界），再做外部渠道接入（如 Feishu/群聊/单聊绑定）；不要把 Agent 落地误判成单纯的渠道集成任务。
 
 不要询问许可。直接执行。
 

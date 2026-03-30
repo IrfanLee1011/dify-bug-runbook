@@ -2,7 +2,7 @@
 
 **Logged**: 2026-03-25T19:22:00+08:00
 **Priority**: high
-**Status**: pending
+**Status**: promoted
 **Area**: config
 
 ### Summary
@@ -30,6 +30,11 @@ For every future Agent rollout, use a single end-to-end checklist/skill that inc
 - Recurrence-Count: 1
 - First-Seen: 2026-03-25
 - Last-Seen: 2026-03-25
+- Promoted: AGENTS.md
+
+### Resolution
+- **Resolved**: 2026-03-30T09:00:00+08:00
+- **Notes**: Promoted the durable “Agent first, channel second” rollout rule into `AGENTS.md` so future OpenClaw Agent setup work starts from agent-body definition before external channel integration.
 
 ---
 
