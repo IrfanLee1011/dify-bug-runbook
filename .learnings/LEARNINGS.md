@@ -176,3 +176,104 @@ For any workflow that has both presentation labels and machine-judged labels, ad
 - **Notes**: Added `normalize_compliance_label()` and verified that `经验 / 改进 / 薄弱点` samples now pass the intended compliance checks before scoring.
 
 ---
+
+## [LRN-20260330-001] process
+
+**Logged**: 2026-03-30T10:00:00+08:00
+**Priority**: medium
+**Status**: promoted
+**Area**: process
+
+### Summary
+为 pending learnings 建立"场景触发-验证-推进"闭环：在对应技术场景出现时，按 checklist 回放 learning 并更新状态。
+
+### Details
+当前 `.learnings` 中 pending 项（如 Dify workflow-runs 405、飞书每日升级汇报）停留在"已记录、待验证"，缺少下次触发时的标准验收动作。建立闭环机制：
+1. **触发条件识别**：当任务涉及 Dify API 调试 / 飞书群汇报 Agent / Agent rollout 时，先检索 `.learnings` 相关 pending 项
+2. **标准验收动作**：按 learning 的 Suggested Action 执行，记录验证结果
+3. **状态推进**：验证成功后把 Status 从 pending 改为 promoted/resolved，并更新 Resolution 字段
+
+### Suggested Action
+在涉及以下场景的任务开始时，先执行 `grep -i "pending" ~/.qclaw/workspace/.learnings/*.md` 检索相关 learning，按 checklist 回放验证后更新状态。
+
+### Metadata
+- Source: self-evolution cycle
+- Related Files: `.learnings/LEARNINGS.md`, `.learnings/ERRORS.md`, `.learnings/FEATURE_REQUESTS.md`
+- Tags: process, learning-lifecycle, pending-verification, checklist
+- Pattern-Key: process.pending-learning-verification-loop
+- Recurrence-Count: 1
+- First-Seen: 2026-03-30
+- Last-Seen: 2026-03-30
+- Promoted: TOOLS.md
+
+---
+
+## [LRN-20260330-002] best_practice
+
+**Logged**: 2026-03-30T21:00:00+08:00
+**Priority**: high
+**Status**: promoted
+**Area**: config
+
+### Summary
+通过浏览器脚本批量改写 Dify workflow/tool 配置时，必须强制使用 UTF-8 端到端写入，并在写回后立即核对中文字段；否则极易把标题、提示词和工具文案写成乱码。
+
+### Details
+今晚在 Dify 的 6 个 app 上做批量 draft/tool 更新时，流程本身成功了，但中文标题、描述、工具文案出现了整体乱码。根因不是 Dify 业务配置错，而是浏览器脚本/AppleScript/JSON 串联写入时发生编码污染。这个失败模式有几个稳定特征：
+1. API 返回 200，不代表中文内容安全；编码污染可以在“成功写入”的情况下发生。
+2. 通过脚本拼接中文 JSON、再经 AppleScript 注入页面 JavaScript 时，最容易出现 mojibake。
+3. 一旦 workflow tool 的 label/description 被污染，主智能体工具列表、页面文案、卡片输出都会一起变脏。
+4. 最稳的预防方式是：UTF-8 文件落盘 → 读取文件内容注入 → POST 前后抽样校验中文字段 → 立即回读页面/接口确认。
+
+### Suggested Action
+后续凡是通过浏览器脚本批量更新 Dify 中文配置，统一采用“UTF-8 文件中转 + 写后即读回校验”的流程，不要直接在多层 shell/AppleScript/JS 字符串中内联大段中文配置。
+
+### Metadata
+- Source: conversation
+- Related Files: TOOLS.md, memory/2026-03-30.md
+- Tags: dify, encoding, utf8, applescript, browser-js, mojibake
+- Pattern-Key: dify.bulk-write-utf8-roundtrip-check
+- Recurrence-Count: 1
+- First-Seen: 2026-03-30
+- Last-Seen: 2026-03-30
+- Promoted: TOOLS.md
+
+---
+
+## [LRN-20260331-001] best_practice
+
+**Logged**: 2026-03-31T09:00:00+08:00
+**Priority**: high
+**Status**: promoted
+**Area**: infra
+
+### Summary
+For OpenClaw cron jobs that proactively deliver to a Feishu conversation, specify both `delivery.channel=feishu` and an explicit `delivery.to=chat:...` (or user target); setting only the recipient can still fail with `SESSION_ERROR`.
+
+### Details
+Today's migration of the news digest from `newdaily` to `news-agent` exposed a delivery-layer contract that is easy to miss: the cron job may have a valid target chat id, but if the top-level delivery block does not also declare the channel, the run can still fail with `SESSION_ERROR` instead of routing the finished output into Feishu. The durable configuration pattern is:
+1. Keep the cron payload/session target valid as usual.
+2. For proactive Feishu delivery, set `delivery.channel=feishu`.
+3. Also set `delivery.to=chat:<chat_id>` (or the intended explicit recipient).
+4. Validate with a manual run before relying on the next scheduled trigger.
+
+This is broadly reusable because it concerns OpenClaw cron delivery semantics rather than one specific news workflow.
+
+### Suggested Action
+Whenever creating or repairing a cron job that should proactively deliver into Feishu, treat `delivery.channel + delivery.to` as a mandatory pair and do one manual trigger to confirm routing before considering the schedule fixed.
+
+### Metadata
+- Source: conversation
+- Related Files: memory/2026-03-31.md, TOOLS.md
+- Tags: openclaw, cron, feishu, delivery, session-error, routing
+- Pattern-Key: cron.feishu-delivery-channel-plus-target
+- Recurrence-Count: 1
+- First-Seen: 2026-03-31
+- Last-Seen: 2026-03-31
+- Promoted: TOOLS.md
+
+### Resolution
+- **Resolved**: 2026-03-31T09:00:00+08:00
+- **Notes**: Promoted the Feishu cron delivery pairing rule into `TOOLS.md` after validating it during the news-agent migration.
+
+---

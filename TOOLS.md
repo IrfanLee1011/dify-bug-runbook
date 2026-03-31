@@ -41,6 +41,9 @@ Skills are shared. Your setup is yours. Keeping them apart means you can update 
 
 - Dify 内若存在多条近似命名 flow，**先锁真实 app id，再改 draft，再发布**；不要只凭标题、标签页文案或口头描述判断目标 workflow。
 - 若用户反馈“明明改了但页面没变化”，优先怀疑 **改错 workflow / draft 目标错位**，先回查当前 tab 对应 app id。
+- 通过浏览器脚本 / AppleScript / 页面内 JavaScript **批量改写 Dify 中文配置**时，必须走 **UTF-8 文件中转 → 写入 → 立即读回校验**；不要在多层 shell/AppleScript/JS 字符串里直接内联大段中文 JSON，否则即使接口 200，也可能把标题、描述、工具文案整体写成乱码。
+- 批量改写后，至少立即回读 3 类字段做抽样验收：**app 名称/工具 label、Prompt 中文正文、卡片/页面中文文案**；不要等用户反馈后才发现 mojibake。
+- Dify 控制台接口不要想当然复用同一 HTTP method：**app 元信息更新**（`/console/api/apps/{id}`）与 **workflow draft 更新 / publish** 不是同一契约。已验证 app 信息更新走错 POST 会直接 405；改 app 名称/描述前先确认该接口 method。
 
 ## Browser / ERP 本地备注
 
@@ -67,6 +70,8 @@ Skills are shared. Your setup is yours. Keeping them apart means you can update 
 - 飞书单聊排查不要只看“有没有回消息”。标准三段式：**收到事件**（`received message ... (p2p)`）→ **路由到 agent**（`dispatching to agent`）→ **回包成功/失败**（重点看 `final reply failed` 与 `im:message` / `im:message:send_as_bot` 权限报错）。
 - 若日志里已经出现 `received message ... (p2p)` 和 `DM from ...`，说明**单聊已进 OpenClaw**；此时应优先查飞书发消息权限，而不是继续误判为“单聊没进来”。
 - `contact:*` 权限缺失通常只影响发信人姓名解析，不等于消息收发主链路故障；主链路先看 `im:message*`。
+- 对需要 **主动投递到飞书会话** 的 cron job，`delivery` 配置里不要只写目标会话；必须同时写 **`delivery.channel=feishu` + `delivery.to=chat:...`（或显式 user 目标）**，否则即使目标 chat id 正确也可能报 `SESSION_ERROR`。
+- 修 cron 投递链路后，先 **手动 run 一次** 再等下次定时触发；不要只看配置表面正确就认为投递已修复。
 
 ## Messages / 验证码 本地备注
 
@@ -96,7 +101,10 @@ Skills are shared. Your setup is yours. Keeping them apart means you can update 
 | 专题过滤 | `python3 scripts/self_evolution_digest.py --keyword browser` |
 | 含 learnings | `python3 scripts/self_evolution_digest.py --days 3 --with-learnings` |
 | 输出行动卡 | `python3 scripts/self_evolution_digest.py --days 3 --plan` |
+| 输出规范审计 | `python3 scripts/self_evolution_digest.py --days 3 --compliance-report` |
 | 生成标准模板 | `python3 scripts/self_evolution_digest.py --template` |
+| 追加模板到今日日志 | `python3 scripts/self_evolution_digest.py --append-template` |
+| pending learning 验收 | 优先执行 `python3 scripts/self_evolution_digest.py --pending-checklist` 输出验收清单；若需原始检索再用 `grep -i "pending" ~/.qclaw/workspace/.learnings/*.md` |
 | **追加模板到今日日志** | `python3 scripts/self_evolution_digest.py --append-template` |
 | 落地到文件 | `python3 scripts/self_evolution_digest.py --days 3 --write reports/self-evolution-latest.md` |
 
