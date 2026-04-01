@@ -1,0 +1,6 @@
+dify-bug-runbook
+Copyright 2026 Irfan Lee
+
+This repository collects and structures evidence-based troubleshooting knowledge for Dify bugs, import issues, compatibility problems, and workflow edge cases.
+
+It references public issue reports, release notes, source-level evidence where available, and verified local troubleshooting practice.

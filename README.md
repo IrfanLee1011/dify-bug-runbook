@@ -1,10 +1,29 @@
 # dify-bug-runbook
 
-A structured, evidence-based troubleshooting repository for **real Dify bugs, import issues, compatibility problems, workflow edge cases, and field-level pitfalls**.
+> An evidence-based troubleshooting repository for real Dify bugs, import issues, compatibility problems, and workflow edge cases.
+
+![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)
+![Topics](https://img.shields.io/badge/dify-troubleshooting-orange)
 
 This project is designed to answer a practical question:
 
 > When Dify import / workflow / tool / variable / file / model behavior goes wrong, how do we locate it, explain it, and fix it without guessing?
+
+---
+
+## 中文简介
+
+`dify-bug-runbook` 是一个面向 Dify 使用者、工作流开发者和 Agent 使用者的**问题排查知识库**。
+
+它不是随便记几条坑，而是按结构整理：
+- 问题现象
+- 触发条件
+- 所在层级
+- 检查方法
+- 修复 / 缓解路径
+- 证据来源
+
+目标是把 Dify 相关的 bug、导入问题、兼容问题、工作流边界问题，变成一套可复用的 troubleshooting 体系。
 
 ---
 
@@ -24,6 +43,21 @@ Each issue should ideally include:
   - release note
   - source code
   - verified local practice
+
+---
+
+## Why this project exists
+
+Dify problems are often misdiagnosed because people mix together:
+
+- YAML syntax problems
+- import API problems
+- runtime node problems
+- plugin binding problems
+- selector / assigner compatibility problems
+- frontend editor / UI issues
+
+This repository exists to separate those layers and provide a more reliable troubleshooting path.
 
 ---
 
@@ -49,7 +83,8 @@ dify-bug-runbook/
 ├── README.md
 ├── docs/
 │   ├── troubleshooting-methodology.md
-│   └── issue-template.md
+│   ├── issue-template.md
+│   └── problem-map.md
 ├── issues/
 │   ├── import/
 │   ├── tools/
@@ -62,22 +97,7 @@ dify-bug-runbook/
 
 ---
 
-## Why this project exists
-
-Dify problems are often misdiagnosed because people mix together:
-
-- YAML syntax problems
-- import API problems
-- runtime node problems
-- plugin binding problems
-- selector / assigner compatibility problems
-- frontend editor / UI issues
-
-This repository exists to separate those layers and provide a more reliable troubleshooting path.
-
----
-
-## Initial issue groups included
+## Included issue groups
 
 ### Import / DSL
 - `yaml_content is required when import_mode is yaml-content`
@@ -109,6 +129,34 @@ This repository exists to separate those layers and provide a more reliable trou
 
 ---
 
+## How to use this repository
+
+### If the problem happens during import
+Start with:
+- `docs/troubleshooting-methodology.md`
+- `docs/problem-map.md`
+- `issues/import/`
+
+### If the problem happens around tools/plugins
+Start with:
+- `issues/tools/`
+- `references/evidence-index.md`
+
+### If the problem happens around variables/selectors/assigners
+Start with:
+- `issues/variables/`
+- `references/evidence-index.md`
+
+### If the problem happens around file flows
+Start with:
+- `issues/files/`
+
+### If the problem happens after changing model/provider settings
+Start with:
+- `issues/models/`
+
+---
+
 ## References
 
 This runbook is built from:
@@ -127,4 +175,4 @@ Apache-2.0
 
 ## Author
 
-Created by **Irfan Lee** (`lif199010-stack`).
+Created by **Irfan Lee** (`IrfanLee1011`).
