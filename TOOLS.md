@@ -73,6 +73,12 @@ Skills are shared. Your setup is yours. Keeping them apart means you can update 
 - 对需要 **主动投递到飞书会话** 的 cron job，`delivery` 配置里不要只写目标会话；必须同时写 **`delivery.channel=feishu` + `delivery.to=chat:...`（或显式 user 目标）**，否则即使目标 chat id 正确也可能报 `SESSION_ERROR`。
 - 修 cron 投递链路后，先 **手动 run 一次** 再等下次定时触发；不要只看配置表面正确就认为投递已修复。
 
+## OpenClaw / Control Center 本地备注
+
+- 若 `openclaw-control-center` 页面里 `Task heartbeat worker` / `Runtime monitor loop` 显示“执行延迟”，先查是不是只用 `dev:ui` / 非持续监控模式启动；**先确认 startup mode，再判断 worker 是否真的异常**。
+- Control Center 类问题要拆成 3 层排查：**启动模式**、**运行态**、**配置态**；不要只看 UI 告警文案就直接判定服务坏了。
+- 删除某个 agent 时，不能只改 `~/.openclaw/openclaw.json`；还要联查并清理 `~/.qclaw/agents/`、`~/.qclaw/workspace-*`、`~/.openclaw/agents/` 以及 Control Center `runtime/*.json`，否则 UI 可能继续显示已删除 agent 的残留。
+
 ## Messages / 验证码 本地备注
 
 - 若要在 Mac 上用 `imsg` / 自动化读取 Messages,先确认当前运行时已获 **Full Disk Access**;否则读取 `~/Library/Messages/chat.db` 会直接被系统拒绝。

@@ -277,3 +277,77 @@ Whenever creating or repairing a cron job that should proactively deliver into F
 - **Notes**: Promoted the Feishu cron delivery pairing rule into `TOOLS.md` after validating it during the news-agent migration.
 
 ---
+
+## [LRN-20260331-001] best_practice
+
+**Logged**: 2026-03-31T21:01:41+08:00
+**Priority**: high
+**Status**: pending
+**Area**: config
+
+### Summary
+When converting a Dify workflow tool from LLM-generated output to hard-coded code-node output, you must validate three layers together: workflow graph wiring, code-node variable validity, and workflow-tool provider rebinding.
+
+### Details
+Today's diet-card repair showed a repeatable Dify failure mode. Updating prompt text alone did not change runtime output. Even after adding a code node, runtime still returned old cards because multiple layers were independently stale or invalid:
+1. The code node referenced a non-existent start variable (`tenant_id`), which made the workflow editor report invalid variables.
+2. The code node Python used unsafe multiline string literals, causing `unterminated string literal` errors at runtime even though the graph looked correct.
+3. After workflow fixes, the mounted workflow tool provider (`diet_card_main`) still needed an explicit provider update to pick up the latest published workflow behavior.
+4. Direct draft-run validation of the card workflow isolated the problem faster than repeatedly testing only through the main agent.
+
+### Suggested Action
+For future Dify workflow-tool repairs, use this order:
+1. Validate start-node variables against code-node references.
+2. Use safe triple-quoted Python literals for embedded JSON/card payloads.
+3. Confirm graph wiring is exactly `start -> code -> end` if hard-coding output.
+4. Publish the workflow.
+5. Re-run `tool-provider/workflow/update` for the mounted tool.
+6. Test the workflow directly via `/workflows/draft/run` before retesting through the main agent.
+
+### Metadata
+- Source: conversation
+- Related Files: memory/2026-03-31.md
+- Tags: dify, workflow-tool, code-node, provider-refresh, hardcoded-cards
+- Pattern-Key: dify.workflow-tool.refresh-after-code-change
+- Recurrence-Count: 1
+- First-Seen: 2026-03-31
+- Last-Seen: 2026-03-31
+
+---
+
+## [LRN-20260401-001] best_practice
+
+**Logged**: 2026-04-01T09:00:00+08:00
+**Priority**: high
+**Status**: promoted
+**Area**: infra
+
+### Summary
+When OpenClaw Control Center shows runtime jobs as “执行延迟”, triage startup mode before debugging workers; `dev:ui` / non-continuous mode can create false delay alarms, and agent deletion also requires runtime-state cleanup beyond main config.
+
+### Details
+The 2026-03-30 to 2026-03-31 Control Center cleanup exposed a reusable OpenClaw operating rule. Visible runtime alarms in the UI were not caused by broken heartbeat workers; they were caused by launching Control Center in a UI-only / non-continuous monitoring mode. At the same time, deleting an agent only from `openclaw.json` was insufficient because stale state also remained in QClaw/OpenClaw agent directories and Control Center runtime JSON, which kept the removed agent visible in the UI.
+
+The stable diagnostic order is:
+1. Separate **startup mode**, **runtime health**, and **config state** instead of trusting the UI label literally.
+2. If Control Center shows `Task heartbeat worker` / `Runtime monitor loop` delayed, confirm whether it is running in continuous mode before treating it as a worker fault.
+3. If an agent still appears after deletion, clean all state layers: main config, `~/.qclaw/agents`, `~/.qclaw/workspace-*`, `~/.openclaw/agents`, and Control Center runtime JSON.
+
+### Suggested Action
+Document Control Center false-delay triage and full agent-cleanup scope in workspace tool notes so future OpenClaw maintenance starts from startup mode + state-layer checks instead of repeated UI-level debugging.
+
+### Metadata
+- Source: self-improvement review
+- Related Files: memory/2026-03-30.md, memory/2026-03-31.md, TOOLS.md
+- Tags: openclaw, control-center, runtime-monitor, false-alarm, agent-cleanup
+- Pattern-Key: openclaw.control-center-mode-and-runtime-state-split
+- Recurrence-Count: 1
+- First-Seen: 2026-03-30
+- Last-Seen: 2026-04-01
+- Promoted: TOOLS.md
+
+### Resolution
+- **Resolved**: 2026-04-01T09:00:00+08:00
+- **Notes**: Promoted the Control Center startup-mode triage and full runtime-state cleanup rule into `TOOLS.md` for future OpenClaw maintenance.
+
+---
