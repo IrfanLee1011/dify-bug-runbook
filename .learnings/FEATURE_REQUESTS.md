@@ -1,30 +1,62 @@
-# Feature Requests
+# 功能需求记录
 
-Use this file to record user-requested capabilities that do not yet exist or are not yet automated.
+## 来自董事长的需求
+
+### [FEAT-20260401-001] 每日技能扫描报告系统
+
+**记录时间**: 2026-04-01T10:07:00+08:00
+**优先级**: high
+**状态**: in_progress
+**领域**: 技能发现 | 自动化
+
+### 需求描述
+每天在 GitHub 和 ClawHub 上搜索热门 skills，汇总成报告汇报给董事长。如果发现适合的技能，询问是否安装。
+
+### 用户场景
+董事长希望星期六持续发现并评估新技能，保持系统能力的前沿性。
+
+### 复杂度评估
+medium
+
+### 建议实现
+1. 创建每日定时 cron job
+2. 使用 web_search 搜索 GitHub 热门 OpenClaw skills
+3. 使用 clawhub CLI 搜索 ClawHub 热门技能
+4. 生成结构化报告
+5. 评估技能与当前工作的匹配度
+6. 向董事长汇报并询问安装意愿
+
+### 元数据
+- 频率: daily
+- 相关功能: cron, web_search, clawhub
 
 ---
 
-## [FEAT-20260326-001] feishu-self-upgrade-reporting
+### [FEAT-20260401-002] 联网自学习自进化系统
 
-**Logged**: 2026-03-26T07:50:50+08:00
-**Priority**: high
-**Status**: pending
-**Area**: infra
+**记录时间**: 2026-04-01T10:07:00+08:00
+**优先级**: high
+**状态**: in_progress
+**领域**: 自我进化 | AI学习
 
-### Requested Capability
-在飞书群里，每天两次自动向用户汇报主智能体的“自主升级 / 自我进化 / 学习改进”进展。
+### 需求描述
+建立联网自学习机制，让星期六能够自主学习、持续进化。
 
-### User Context
-用户刚明确指定我作为主智能体，要求不仅把新的协同规则写入 memory，还要建立稳定的、面向群聊的定时升级汇报机制。
+### 用户场景
+董事长希望星期六具备自我改进能力，不依赖人工指令也能成长。
 
-### Complexity Estimate
-medium
+### 复杂度评估
+complex
 
-### Suggested Implementation
-优先评估现有 OpenClaw 调度能力（如 heartbeat / system event / 可用 cron 链路）是否能直接向当前 Feishu 群稳定投递；若无现成能力，则补一条最小可维护的自动汇报方案，并把触发时间、汇报模板、失败补偿策略写清楚。
+### 建议实现
+1. 建立学习日志系统 (.learnings/)
+2. 创建每日自我复盘机制
+3. 使用 web_search/web_fetch 获取新知识
+4. 建立技能评估和安装工作流
+5. 定期向董事长汇报学习成果
 
-### Metadata
-- Frequency: first_time
-- Related Features: self-improvement, feishu group reporting, autonomous status digest
+### 元数据
+- 频率: continuous
+- 相关功能: self-improvement, proactive-agent
 
 ---
